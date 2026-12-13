@@ -1,5 +1,5 @@
 # RBI Archive installer for Windows (PowerShell 5.1+).
-#   irm https://edx-x11.github.io/rbi/install.ps1 | iex
+#   irm https://rbi.etworks.xyz/install.ps1 | iex
 # Installs the latest rbi.jar and the rbi.cmd launcher into %LOCALAPPDATA%\RBI\bin, checking every download
 # against the release's SHA256SUMS, adds that folder to your user PATH, and registers the .rbicrate file type
 # for your account (crate icon; double-click shows what's inside and asks before unpacking). No admin needed.
