@@ -37,6 +37,27 @@ public final class CratePaths {
         return null;
     }
 
+    private static final java.util.Set<String> WINDOWS_DEVICES = java.util.Set.of(
+            "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
+            "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9");
+
+    /**
+     * Why a safe crate path can't be written as a file on Windows, or {@code null}. Such paths are fine in a crate
+     * (they're legal on Linux and macOS); extraction on Windows skips them with this reason instead of failing.
+     */
+    public static String windowsProblem(String path) {
+        for (String seg : toRelative(path).split("/")) {
+            for (int i = 0; i < seg.length(); i++) {
+                if ("<>:\"|?*".indexOf(seg.charAt(i)) >= 0) return "the name has a character Windows doesn't allow (" + seg.charAt(i) + ")";
+            }
+            if (seg.endsWith(".") || seg.endsWith(" ")) return "Windows doesn't allow a name that ends with a dot or a space";
+            int dot = seg.indexOf('.');
+            String stem = (dot < 0 ? seg : seg.substring(0, dot)).strip().toLowerCase(Locale.ROOT);
+            if (WINDOWS_DEVICES.contains(stem)) return "\"" + seg + "\" is a reserved device name on Windows";
+        }
+        return null;
+    }
+
     /** True when {@link #problem} finds nothing. */
     public static boolean isSafe(String path) {
         return problem(path) == null;
