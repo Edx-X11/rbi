@@ -12,7 +12,6 @@ import io.github.edxx11.rbi.util.Sizes;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /** {@code rbi crate ...}: OW2's black-market import/export. */
@@ -38,17 +37,19 @@ public final class CrateCommand implements Command {
                   pack [path or glob] [--out NAME.rbicrate] [--label TEXT] [--world W] [--owner BAA] [--dept D] [--tag T]
                         packs archived files (everything matching the path/glob and the filters);
                         the default name is the archive folder's, and .rbicrate is added if you leave it off
-                  open NAME.rbicrate [--to DIR] [--yes] [--pause]
-                        shows what's inside and where it would go, then asks before unpacking
+                  open NAME.rbicrate [--to DIR] [--yes] [--force] [--pause]
+                        checks every file, shows what's inside and where it would go, then asks before unpacking
                         (this is what double-clicking a .rbicrate runs); --yes skips the question
-                  peek NAME.rbicrate               what's inside, without unpacking
-                  unpack NAME.rbicrate --to DIR [--overwrite]
+                  peek NAME.rbicrate               what's inside and whether it checks out, without unpacking
+                  unpack NAME.rbicrate --to DIR [--overwrite] [--force]
                         unpacks without asking
 
-                Every file is checked against the crate's manifest: files that don't match ("counterfeit"),
-                files the manifest doesn't list, and paths that try to escape the folder are refused.
+                Every file is checked against the crate's manifest before anything is written. A crate that fails
+                (a file that doesn't match, "counterfeit"; a file the manifest doesn't list; a path that tries to
+                escape the folder) isn't unpacked unless you add --force, and then only the files that check out are.
 
-                A .rbicrate is a zip inside (like .jar), so 7-Zip can open one too, but only rbi checks it.
+                Crates follow the shared .rbicrate format (https://rbicrate.etworks.xyz/): the RBI Crate app and
+                EDX Quill open the same files. Crates from earlier rbi versions still open.
 
                 Shared: --root DIR (the archive to pack from)
                 """;
@@ -58,7 +59,7 @@ public final class CrateCommand implements Command {
     public int run(List<String> all, Console c) {
         String sub = Command.sub(all, SUBS, "crate");
         Args a = Args.parse(all.subList(1, all.size()), Set.of("out", "label", "to", "root", "world", "owner", "dept", "tag"),
-                Set.of("overwrite", "yes", "pause"));
+                Set.of("overwrite", "yes", "pause", "force"));
         try {
             return run(sub, a, c);
         } catch (UsageException | IllegalArgumentException | IllegalStateException | java.io.UncheckedIOException e) {
@@ -101,24 +102,22 @@ public final class CrateCommand implements Command {
             }
             case "peek" -> {
                 a.maxPositional(1);
-                Map<?, ?> m = Crate.manifest(crateFile(a));
-                c.heading(String.valueOf(m.get("label")));
-                c.println(c.dim("  packed " + m.get("packedAt") + " by " + m.get("packedBy")));
-                if (m.get("files") instanceof List<?> files) {
-                    for (Object o : files) {
-                        if (o instanceof Map<?, ?> f) {
-                            c.println("  " + f.get("path") + c.dim("  " + (f.get("bytes") instanceof Number n ? Sizes.human(n.longValue()) : "")
-                                    + (f.get("world") != null ? " · " + f.get("world") : "") + (f.get("owner") != null ? " · " + f.get("owner") : "")));
-                        }
-                    }
-                    c.println(c.dim("  " + files.size() + " file(s)"));
+                Crate.Contents m = Crate.read(crateFile(a));
+                c.heading(m.label());
+                c.println(c.dim("  " + m.kind() + " · packed " + when(m.created()) + " by " + m.packedBy() + (m.legacy() ? " · older crate format" : "")));
+                for (Crate.Item f : m.files()) {
+                    c.println("  " + mark(f, c) + " " + f.path() + c.dim("  " + Sizes.human(f.bytes())
+                            + (f.world() != null ? " · " + f.world() : "") + (f.owner() != null ? " · " + f.owner() : "")));
                 }
+                c.println(c.dim("  " + m.files().size() + " file(s)"));
+                verdict(m, c);
+                return m.verified() ? 0 : 1;
             }
             default -> {
                 a.maxPositional(1);
                 Path crate = crateFile(a);
                 Path to = Path.of(a.option("to").orElseThrow(() -> new UsageException("Say where to unpack: --to DIR")));
-                Crate.Unpacked u = Crate.unpack(crate, to, a.flag("overwrite"));
+                Crate.Unpacked u = Crate.unpack(crate, to, a.flag("overwrite"), a.flag("force"));
                 report(u, to, c);
                 return u.clean() ? 0 : 1;
             }
@@ -127,35 +126,58 @@ public final class CrateCommand implements Command {
     }
 
     private static int open(Path crate, Args a, Console c) {
-        Map<?, ?> m = Crate.manifest(crate);
-        List<?> files = m.get("files") instanceof List<?> l ? l : List.of();
-        long bytes = 0;
-        for (Object o : files) if (o instanceof Map<?, ?> f && f.get("bytes") instanceof Number n) bytes += n.longValue();
+        Crate.Contents m = Crate.read(crate);
         Path to = a.option("to").map(Path::of).orElseGet(() -> Crate.defaultDestination(crate)).toAbsolutePath();
 
         Banner.print(c);
-        c.heading("OW2 IMPORT/EXPORT: " + m.get("label"));
-        c.println(c.dim("  " + crate.getFileName() + "  ·  packed " + String.valueOf(m.get("packedAt")).replace('T', ' ').replaceAll("\\..*|Z$", "")
-                + (Crate.hasSignature(crate) ? "" : "  ·  older crate format")));
-        c.println("  " + c.accent(files.size() + " file(s)") + ", " + Sizes.human(bytes) + " unpacked");
+        c.heading("OW2 IMPORT/EXPORT: " + m.label());
+        c.println(c.dim("  " + crate.getFileName() + "  ·  " + m.kind() + "  ·  packed " + when(m.created())
+                + (m.legacy() ? "  ·  older crate format" : "")));
+        c.println("  " + c.accent(m.files().size() + " file(s)") + ", " + Sizes.human(m.bytes()) + " unpacked");
         int shown = 0;
-        for (Object o : files) {
-            if (!(o instanceof Map<?, ?> f)) continue;
+        for (Crate.Item f : m.files()) {
             if (shown++ == 15) {
-                c.println(c.dim("    ... and " + (files.size() - 15) + " more (rbi crate peek shows them all)"));
+                c.println(c.dim("    ... and " + (m.files().size() - 15) + " more (rbi crate peek shows them all)"));
                 break;
             }
-            c.println("    " + f.get("path") + c.dim("  " + (f.get("bytes") instanceof Number n ? Sizes.human(n.longValue()) : "")));
+            c.println("    " + mark(f, c) + " " + f.path() + c.dim("  " + Sizes.human(f.bytes())));
         }
+        verdict(m, c);
         c.println();
+        if (!m.verified() && !a.flag("force")) {
+            c.println(c.dim("  Left sealed: nothing was written. Add --force to unpack only the files that check out."));
+            return 1;
+        }
         c.println("  Unpacks into " + c.accent(to.toString()));
         if (!a.flag("yes") && !c.confirm("  Unpack it?")) {
             c.println(c.dim("  Left sealed. Nothing was written."));
             return 0;
         }
-        Crate.Unpacked u = Crate.unpack(crate, to, a.flag("overwrite"));
+        Crate.Unpacked u = Crate.unpack(crate, to, a.flag("overwrite"), a.flag("force"));
         report(u, to, c);
         return u.clean() ? 0 : 1;
+    }
+
+    private static String mark(Crate.Item f, Console c) {
+        return switch (f.status()) {
+            case OK -> c.good("ok");
+            case NOT_CHECKED, UNTRACKED_ENTRY -> c.warn(" ?");
+            default -> c.red("xx");
+        };
+    }
+
+    private static void verdict(Crate.Contents m, Console c) {
+        if (m.verified()) {
+            c.println(c.good("  VERIFIED: every file matches its SHA-256."));
+        } else {
+            c.println(c.red("  TAMPERED: " + m.problems().size() + " problem(s)"));
+            m.problems().stream().limit(8).forEach(p -> c.println(c.red("    " + p)));
+            if (m.problems().size() > 8) c.println(c.dim("    ... and " + (m.problems().size() - 8) + " more"));
+        }
+    }
+
+    private static String when(String iso) {
+        return iso == null ? "?" : iso.replace('T', ' ').replaceAll("\\..*|Z$", "");
     }
 
     private static void report(Crate.Unpacked u, Path to, Console c) {

@@ -75,7 +75,7 @@ jobs:
           - Windows (PowerShell): \`irm https://rbi.etworks.xyz/install.ps1 | iex\`
           - Or download \`rbi.jar\` below and run \`java -jar rbi.jar\` (Java 21+).
 
-          The installers also register the \`.rbicrate\` file type (double-click a crate to look inside and unpack it).
+          The installers also register the \`.rbicrate\` file type (double-click a crate to look inside and unpack it, unless the [RBI Crate app](https://rbicrate.etworks.xyz/) already handles crates).
           \`rbi-marshintine-seasons.zip\` is the Minecraft 26.3 data pack: unzip it into \`world/datapacks/\`.
           Every file's SHA-256 is in \`SHA256SUMS\`.
 

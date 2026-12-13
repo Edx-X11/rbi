@@ -83,17 +83,23 @@ typed as words.
 
 ### Crates (`*.rbicrate`)
 
-A zip with a fixed layout, the same trick `.jar`, `.odt` and `.epub` use:
+Crates follow the shared [.rbicrate v1.0 specification](https://github.com/Edx-X11/rbicrate/blob/main/spec/SPEC.md),
+written and checked by the `xyz.etworks.rbicrate` package: the RBI Crate library, copied unchanged into
+`src/main/java/xyz/etworks/rbicrate/` so rbi keeps no dependencies. `ow2/Crate.java` is rbi's side of it.
 
-1. **`mimetype`**, first and stored uncompressed, containing `application/vnd.rbi.crate`. Because a zip's first
-   local header is 30 bytes and then the name, the bytes `mimetypeapplication/vnd.rbi.crate` always sit at
+1. **`mimetype`**, first and stored uncompressed, containing `application/x-rbicrate`. Because a zip's first
+   local header is 30 bytes and then the name, the bytes `mimetypeapplication/x-rbicrate` always sit at
    offset 30. That is the signature desktops (shared-mime-info magic) and `Crate.hasSignature` look for.
-2. **`files/...`**, the packed files, deflated.
-3. **`rbi-crate.json`**: `"format": "rbi-crate"`, `"formatVersion": 2`, the label, the time, and for every file its
-   path, size, SHA-256, world, owner, department, tags and notes.
+2. **`rbi-crate.json`**: spec version 1.0, kind `project-archive`, a new UUID, the label as `name`, the time, and
+   for every file its path under `files/`, size and SHA-256. rbi's filing (world, owner, department, tags, notes)
+   goes in `meta.rbi`, keyed by path.
+3. **`files/...`**, the packed files; already-compressed formats are stored, the rest deflated.
 
-The zip comment says which tool opens it. Older crates (`*.crate.zip`, format 1) have no `mimetype` entry and
-still open; `rbi crate open` notes that they're the older format.
+Writing goes to `NAME.rbicrate.tmp`, which is flushed, verified in full, and then moved over the target. Opening
+checks the header, the manifest, every hash and size, files missing or unlisted, and unsafe paths.
+
+Crates from earlier rbi versions still open, read-only: format 2 (`application/vnd.rbi.crate`, rbi 2.2 to 2.x) and
+format 1 (`*.crate.zip`, no `mimetype` entry); `rbi crate open` notes that they're the older format.
 
 ## BaaBucks
 

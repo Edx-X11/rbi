@@ -49,8 +49,13 @@ if (-not $env:RBI_NO_FILE_TYPE) {
         New-Item -Path $path -Force | Out-Null
         Set-ItemProperty -Path $path -Name '(default)' -Value $value
     }
-    Set-Default "$classes\.rbicrate" 'RBI.Crate'
-    Set-ItemProperty -Path "$classes\.rbicrate" -Name 'Content Type' -Value 'application/vnd.rbi.crate'
+    # rbi is offered in "Open with"; it only becomes the default when nothing else is (the RBI Crate app keeps
+    # double-clicks if it's installed)
+    $current = (Get-Item -Path "$classes\.rbicrate" -ErrorAction SilentlyContinue)
+    if (-not $current -or -not $current.GetValue('')) { Set-Default "$classes\.rbicrate" 'RBI.Crate' }
+    New-Item -Path "$classes\.rbicrate\OpenWithProgids" -Force | Out-Null
+    Set-ItemProperty -Path "$classes\.rbicrate\OpenWithProgids" -Name 'RBI.Crate' -Value ''
+    Set-ItemProperty -Path "$classes\.rbicrate" -Name 'Content Type' -Value 'application/x-rbicrate'
     Set-ItemProperty -Path "$classes\.rbicrate" -Name 'PerceivedType' -Value 'compressed'
     Set-Default "$classes\RBI.Crate" 'RBI crate'
     Set-Default "$classes\RBI.Crate\DefaultIcon" "`"$icon`""
