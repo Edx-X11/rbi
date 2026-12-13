@@ -223,14 +223,23 @@ public final class CrateReader implements Closeable {
         List<Path> written = new ArrayList<>();
         List<String> skipped = new ArrayList<>();
         Map<String, String> refused = new LinkedHashMap<>();
+        Set<Path> writtenReal = new HashSet<>();
+        boolean windows = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows");
         for (CrateEntry e : m.entries()) {
             if (selection != null && !selected(e.path(), selection)) continue;
             String problem = CratePaths.problem(e.path());
+            if (problem == null && windows) problem = CratePaths.windowsProblem(e.path());
             if (problem != null) {
                 refused.put(e.path(), problem);
                 continue;
             }
-            Path out = root.resolve(e.relativePath()).normalize();
+            Path out;
+            try {
+                out = root.resolve(e.relativePath()).normalize();
+            } catch (java.nio.file.InvalidPathException bad) {
+                refused.put(e.path(), "not a valid file name on this system");
+                continue;
+            }
             if (!out.startsWith(root) || out.equals(root)) {
                 refused.put(e.path(), "would land outside the target folder");
                 continue;
@@ -240,9 +249,17 @@ public final class CrateReader implements Closeable {
                 refused.put(e.path(), r == null ? "not checked" : r.status().name());
                 continue;
             }
-            if (Files.exists(out, LinkOption.NOFOLLOW_LINKS) && !options.overwrite()) {
-                skipped.add(e.path());
-                continue;
+            if (Files.exists(out, LinkOption.NOFOLLOW_LINKS)) {
+                // on a case-insensitive disk (Windows, macOS) "README.txt" and "Readme.txt" are the same file:
+                // don't let the second one silently pass as "already there", or overwrite the first
+                if (writtenReal.contains(out.toRealPath(LinkOption.NOFOLLOW_LINKS))) {
+                    refused.put(e.path(), "another file in this crate has the same name here (they differ only in upper/lower case)");
+                    continue;
+                }
+                if (!options.overwrite()) {
+                    skipped.add(e.path());
+                    continue;
+                }
             }
             ZipEntry z = zip.getEntry(e.path());
             if (z == null || z.isDirectory()) {
@@ -285,6 +302,7 @@ public final class CrateReader implements Closeable {
                 }
                 move(tmp, out);
                 written.add(out);
+                writtenReal.add(out.toRealPath(LinkOption.NOFOLLOW_LINKS));
             } finally {
                 Files.deleteIfExists(tmp);
             }
