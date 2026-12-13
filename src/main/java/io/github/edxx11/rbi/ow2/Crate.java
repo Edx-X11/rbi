@@ -87,7 +87,7 @@ public final class Crate {
             Files.createDirectories(dir);
             Path tmp = Files.createTempFile(dir, ".crate-", ".tmp");
             try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(tmp))) {
-                zip.setComment("RBI crate: open it with rbi (https://edx-x11.github.io/rbi/)");
+                zip.setComment("RBI crate: open it with rbi (https://rbi.etworks.xyz/)");
                 byte[] type = MEDIA_TYPE.getBytes(StandardCharsets.US_ASCII);
                 ZipEntry mt = new ZipEntry(MIMETYPE);
                 mt.setMethod(ZipEntry.STORED);

@@ -8,14 +8,14 @@
 
 *Manufacturer of anything and everything.*
 
-A free, open-source command-line tool for Windows, macOS and Linux: archive and search your project folders, find Minecraft seed structures and slime chunks, check VRChat and Unity world projects, and show live weather. **[Website](https://edx-x11.github.io/rbi/)**
+A free, open-source command-line tool for Windows, macOS and Linux: archive and search your project folders, find Minecraft seed structures and slime chunks, check VRChat and Unity world projects, and show live weather. **[Website](https://rbi.etworks.xyz/)**
 
 [![Java 21](https://img.shields.io/badge/Java-21-E0A458?style=for-the-badge&labelColor=241A17)](https://adoptium.net/)
 [![Build](https://img.shields.io/github/actions/workflow/status/Edx-X11/rbi/ci.yml?branch=main&style=for-the-badge&label=build&labelColor=241A17&color=4FA3A8)](https://github.com/Edx-X11/rbi/actions/workflows/ci.yml)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-0-4FA3A8?style=for-the-badge&labelColor=241A17)](pom.xml)
 [![Licence](https://img.shields.io/badge/licence-MIT-C8414B?style=for-the-badge&labelColor=241A17)](LICENSE.md)
 [![Latest release](https://img.shields.io/github/v/release/Edx-X11/rbi?style=for-the-badge&labelColor=241A17&color=E0A458&label=latest)](https://github.com/Edx-X11/rbi/releases/latest)
-[![Website](https://img.shields.io/badge/website-edx--x11.github.io-F3E6D3?style=for-the-badge&labelColor=241A17)](https://edx-x11.github.io/rbi/)
+[![Website](https://img.shields.io/badge/website-rbi.etworks.xyz-F3E6D3?style=for-the-badge&labelColor=241A17)](https://rbi.etworks.xyz/)
 
 <sub>Est. Edinburgh · Headquartered in Marshintine · Founded by RedBaa &amp; BlueBaa</sub>
 
@@ -64,12 +64,12 @@ You need **Java 21** or newer ([Temurin](https://adoptium.net/) is a good choice
 
 ```bash
 # macOS and Linux
-curl -fsSL https://edx-x11.github.io/rbi/install.sh | sh
+curl -fsSL https://rbi.etworks.xyz/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://edx-x11.github.io/rbi/install.ps1 | iex
+irm https://rbi.etworks.xyz/install.ps1 | iex
 ```
 
 The installers download the latest `rbi.jar`, check its SHA-256 and put an `rbi` command on your PATH. Then:
@@ -298,7 +298,7 @@ mvn -B -q exec:java -Dexec.args="seed info Marshintine"   # run without building
 
 CI builds on every push and pull request, smoke-tests the jar, checks the data pack and builds the website.
 Merging to `main` then does the rest: **Release** publishes `v<series>.<build>` (the series, like `2.1`, is
-`<revision>` in `pom.xml`) and **Pages** rebuilds [the website](https://edx-x11.github.io/rbi/).
+`<revision>` in `pom.xml`) and **Pages** rebuilds [the website](https://rbi.etworks.xyz/).
 
 **Replit**: import the repository and press **Run**. It builds the jar and prints the status report; then
 use the Shell tab (`java -jar target/rbi.jar help`). The dashboard only listens on 127.0.0.1, so it isn't

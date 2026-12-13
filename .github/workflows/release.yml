@@ -71,8 +71,8 @@ jobs:
           **Install or update**
 
           - Already have rbi? \`rbi update\`
-          - macOS / Linux: \`curl -fsSL https://edx-x11.github.io/rbi/install.sh | sh\`
-          - Windows (PowerShell): \`irm https://edx-x11.github.io/rbi/install.ps1 | iex\`
+          - macOS / Linux: \`curl -fsSL https://rbi.etworks.xyz/install.sh | sh\`
+          - Windows (PowerShell): \`irm https://rbi.etworks.xyz/install.ps1 | iex\`
           - Or download \`rbi.jar\` below and run \`java -jar rbi.jar\` (Java 21+).
 
           The installers also register the \`.rbicrate\` file type (double-click a crate to look inside and unpack it).

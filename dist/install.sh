@@ -1,6 +1,6 @@
 #!/bin/sh
 # RBI Archive installer for macOS and Linux.
-#   curl -fsSL https://edx-x11.github.io/rbi/install.sh | sh
+#   curl -fsSL https://rbi.etworks.xyz/install.sh | sh
 # Installs the latest rbi.jar and the rbi launcher into ~/.rbi/bin, checking every download against the
 # release's SHA256SUMS. On Linux it also registers the .rbicrate file type (icon, and double-click opens it
 # with rbi). Set RBI_INSTALL to use another folder; RBI_NO_FILE_TYPE=1 skips the file type.

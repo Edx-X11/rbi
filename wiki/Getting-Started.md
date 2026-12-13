@@ -20,12 +20,12 @@ Check with `java -version`. To build from source you also need Maven (`winget in
 
 ```bash
 # macOS and Linux: installs into ~/.rbi/bin
-curl -fsSL https://edx-x11.github.io/rbi/install.sh | sh
+curl -fsSL https://rbi.etworks.xyz/install.sh | sh
 ```
 
 ```powershell
 # Windows: installs into %LOCALAPPDATA%\RBI\bin and adds it to your PATH
-irm https://edx-x11.github.io/rbi/install.ps1 | iex
+irm https://rbi.etworks.xyz/install.ps1 | iex
 ```
 
 Both scripts are short: read them first if you like

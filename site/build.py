@@ -18,12 +18,13 @@ import json
 import re
 import shutil
 from pathlib import Path
+from urllib.parse import urlparse
 
 import markdown
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = "Edx-X11/rbi"
-SITE_URL = "https://edx-x11.github.io/rbi/"
+SITE_URL = "https://rbi.etworks.xyz/"
 RELEASES = f"https://github.com/{REPO}/releases"
 
 # what each guide page says in search results
@@ -152,9 +153,9 @@ def page(title: str, body: str, current: str, description: str, path: str = "", 
   <div class="links"><a href="{RELEASES}">Releases</a><a href="https://github.com/{REPO}/wiki">Wiki</a><a href="https://github.com/{REPO}/issues">Report a problem</a></div>
   <nav class="more" aria-label="More by E_DX">Made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a>. More by E_DX:
     <a href="https://quill.etworks.xyz/">EDX Quill</a>,
-    <a href="https://edx-x11.github.io/E_DX-s-weather-script/">EDX Live Weather</a>,
-    <a href="https://edx-x11.github.io/EDX-Screen-Terminal-Plus/">EDX Screen Terminal Plus</a> and
-    <a href="https://edx-x11.github.io/E_DX-Rose/">E_DX Rose</a>.</nav>
+    <a href="https://weather.etworks.xyz/">EDX Live Weather</a>,
+    <a href="https://mc.etworks.xyz/">EDX Screen Terminal Plus</a> and
+    <a href="https://rose.etworks.xyz/">E_DX Rose</a>.</nav>
 </footer>
 </body>
 </html>
@@ -217,8 +218,8 @@ def home(svg: str, sites: int, rel: dict | None) -> str:
         f'<div class="swatch" style="background:{bg};color:{ink}">{esc(n)}<small>was: {esc(b)}</small></div>'
         for n, bg, ink, b in SEASONS)
     commands = {
-        "unix": ("Mac and Linux", "curl -fsSL https://edx-x11.github.io/rbi/install.sh | sh"),
-        "windows": ("Windows", "irm https://edx-x11.github.io/rbi/install.ps1 | iex"),
+        "unix": ("Mac and Linux", "curl -fsSL https://rbi.etworks.xyz/install.sh | sh"),
+        "windows": ("Windows", "irm https://rbi.etworks.xyz/install.ps1 | iex"),
         "update": ("Update", "rbi update"),
     }
     tabs = "".join(
@@ -321,7 +322,7 @@ def build(args) -> None:
 <div class="actions"><a class="button" href="index.html">Go to the home page</a></div></section>""", "",
                                        "This page isn't on the RBI Archive website. Go back to the home page for downloads, guides and commands.",
                                        "", robots="noindex")
-                              .replace("<head>", '<head>\n<base href="/rbi/">', 1), encoding="utf-8")
+                              .replace("<head>", f'<head>\n<base href="{urlparse(SITE_URL).path}">', 1), encoding="utf-8")
     (out / ".nojekyll").write_text("")
     # every page, for search engines (submit SITE_URL + "sitemap.xml" in Google Search Console)
     urls = [SITE_URL] + [SITE_URL + pg for _, pg, _ in GUIDE]
