@@ -187,12 +187,14 @@ It's built from vanilla data by `tools/build_rbi_datapack.py` and checked by `to
 ```bash
 rbi crate pack "Assets/**" --out harborlight --label "for the laptop"   # makes harborlight.rbicrate
 rbi crate open harborlight.rbicrate                 # shows what's inside, asks before unpacking
-rbi crate unpack harborlight.rbicrate --to ../elsewhere   # refuses tampered, escaping or unlisted files
+rbi crate unpack harborlight.rbicrate --to ../elsewhere   # refuses a crate that fails its checks (--force: only what checks out)
 ```
 
-`.rbicrate` is RBI's own file type: a zip inside, with its own signature and icon. The installers register it, so
-double-clicking a crate on Windows or Linux (KDE and other desktops) opens a window that lists the contents and
-asks before unpacking. Windows also gets an **Unpack here** item on the right-click menu.
+Crates use the shared [`.rbicrate` format](https://rbicrate.etworks.xyz/): a zip with a SHA-256 for every file, which
+the [RBI Crate app](https://rbicrate.etworks.xyz/#download), EDX Quill and the in-browser verifier open too. Crates from
+earlier rbi versions still open. The installers register the file type, so double-clicking a crate on Windows or Linux
+(KDE and other desktops) opens a window that lists the contents and asks before unpacking, unless the RBI Crate app
+already handles crates. Windows also gets an **Unpack here** item on the right-click menu.
 
 OW2 deals between worlds. OW2 does not ask questions. OW2 *does* check every SHA-256.
 

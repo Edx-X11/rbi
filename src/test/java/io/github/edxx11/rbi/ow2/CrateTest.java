@@ -11,7 +11,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -39,9 +38,17 @@ class CrateTest {
         Path crate = dir.resolve("out/ship.crate.zip");
         Crate.Packed p = Crate.pack(db.root(), List.copyOf(db.entries()), crate, "Test shipment");
         assertEquals(2, p.files());
-        Map<?, ?> m = Crate.manifest(crate);
-        assertEquals("Test shipment", m.get("label"));
-        assertTrue(m.toString().contains("contraband"));
+        Crate.Contents m = Crate.read(crate);
+        assertEquals("Test shipment", m.label());
+        assertEquals("project-archive", m.kind());
+        assertTrue(m.verified());
+        assertFalse(m.legacy());
+        Crate.Item seed = m.files().stream().filter(f -> f.path().equals("lua/seed.lua")).findFirst().orElseThrow();
+        assertEquals("ow2", seed.owner().toLowerCase(java.util.Locale.ROOT));
+        // the filing travels in the manifest's meta.rbi, and the crate is v1.0 for the RBI Crate app too
+        xyz.etworks.rbicrate.VerificationReport r = xyz.etworks.rbicrate.CrateReader.verify(crate);
+        assertTrue(r.isVerified(), r.toText());
+        assertTrue(r.manifest().meta().get("rbi").toString().contains("contraband"));
 
         Path to = dir.resolve("unpacked");
         Crate.Unpacked u = Crate.unpack(crate, to, false);
@@ -70,7 +77,10 @@ class CrateTest {
             put(z, "rbi-crate.json", manifest);
         }
         Path to = dir.resolve("landing");
-        Crate.Unpacked u = Crate.unpack(crate, to, false);
+        // a crate that fails isn't unpacked at all, unless forced; then only what checks out is written
+        assertThrows(IllegalStateException.class, () -> Crate.unpack(crate, to, false));
+        assertFalse(Files.exists(to.resolve("good.txt")));
+        Crate.Unpacked u = Crate.unpack(crate, to, false, true);
         assertEquals(1, u.written());
         assertEquals(List.of("fake.txt"), u.counterfeit());
         assertTrue(u.refused().contains("../escape.txt"));
@@ -91,10 +101,12 @@ class CrateTest {
             ZipEntry first = z.entries().nextElement();
             assertEquals("mimetype", first.getName());
             assertEquals(ZipEntry.STORED, first.getMethod());
-            assertEquals(Crate.MEDIA_TYPE, new String(z.getInputStream(first).readAllBytes(), StandardCharsets.US_ASCII));
+            assertEquals("application/x-rbicrate", new String(z.getInputStream(first).readAllBytes(), StandardCharsets.US_ASCII));
             assertTrue(z.getComment().startsWith("RBI crate"));
+            assertEquals("rbi-crate.json", z.stream().skip(1).findFirst().orElseThrow().getName());
         }
-        assertEquals(2, Crate.manifest(crate).get("formatVersion") instanceof Number n ? n.intValue() : -1);
+        byte[] head = java.util.Arrays.copyOf(Files.readAllBytes(crate), 60);
+        assertEquals("mimetypeapplication/x-rbicrate", new String(head, 30, 30, StandardCharsets.US_ASCII));
         assertEquals("other.zip", Crate.withExtension(dir.resolve("other.zip")).getFileName().toString());
     }
 
@@ -106,6 +118,8 @@ class CrateTest {
             put(z, "rbi-crate.json", "{\"format\":\"rbi-crate\",\"label\":\"old\",\"files\":[{\"path\":\"good.txt\",\"sha256\":\"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\"}]}");
         }
         assertFalse(Crate.hasSignature(old));
+        assertTrue(Crate.read(old).legacy());
+        assertTrue(Crate.read(old).verified());
         assertEquals(1, Crate.unpack(old, dir.resolve("o"), false).written());
     }
 
@@ -135,7 +149,7 @@ class CrateTest {
         try (ZipOutputStream z = new ZipOutputStream(Files.newOutputStream(zip))) {
             put(z, "a.txt", "a");
         }
-        assertThrows(IllegalArgumentException.class, () -> Crate.manifest(zip));
+        assertThrows(IllegalArgumentException.class, () -> Crate.read(zip));
         assertThrows(IllegalArgumentException.class, () -> Crate.pack(dir, List.of(), dir.resolve("x.zip"), null));
     }
 

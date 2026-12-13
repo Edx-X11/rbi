@@ -47,18 +47,20 @@ if [ "$(uname -s)" = "Linux" ] && [ -z "${RBI_NO_FILE_TYPE:-}" ]; then
   for size in 48 64 128 256; do
     fetch "crate-$size.png"
     mkdir -p "$DATA/icons/hicolor/${size}x${size}/mimetypes" "$DATA/icons/hicolor/${size}x${size}/apps"
-    cp "$TMP/crate-$size.png" "$DATA/icons/hicolor/${size}x${size}/mimetypes/application-vnd.rbi.crate.png"
+    cp "$TMP/crate-$size.png" "$DATA/icons/hicolor/${size}x${size}/mimetypes/application-x-rbicrate.png"
     cp "$TMP/crate-$size.png" "$DATA/icons/hicolor/${size}x${size}/apps/rbi-crate.png"
   done
   mkdir -p "$DATA/mime/packages" "$DATA/applications"
   cat > "$DATA/mime/packages/rbi-crate.xml" <<'XML'
 <?xml version="1.0" encoding="UTF-8"?>
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/vnd.rbi.crate">
+  <mime-type type="application/x-rbicrate">
     <comment>RBI crate</comment>
     <sub-class-of type="application/zip"/>
-    <icon name="application-vnd.rbi.crate"/>
-    <magic priority="80">
+    <alias type="application/vnd.rbi.crate"/>
+    <icon name="application-x-rbicrate"/>
+    <magic priority="70">
+      <match type="string" offset="30" value="mimetypeapplication/x-rbicrate"/>
       <match type="string" offset="30" value="mimetypeapplication/vnd.rbi.crate"/>
     </magic>
     <glob pattern="*.rbicrate" weight="60"/>
@@ -68,17 +70,20 @@ XML
   cat > "$DATA/applications/rbi-crate.desktop" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=RBI Crate
-Comment=Look inside an RBI crate and unpack it
+Name=rbi crate open
+Comment=Look inside an RBI crate and unpack it, in a terminal
 Exec="$DEST/rbi" crate open %f --pause
 Icon=rbi-crate
 Terminal=true
 NoDisplay=true
-MimeType=application/vnd.rbi.crate;
+MimeType=application/x-rbicrate;
 DESKTOP
   command -v update-mime-database >/dev/null 2>&1 && update-mime-database "$DATA/mime" >/dev/null 2>&1 || true
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$DATA/applications" >/dev/null 2>&1 || true
-  command -v xdg-mime >/dev/null 2>&1 && xdg-mime default rbi-crate.desktop application/vnd.rbi.crate >/dev/null 2>&1 || true
+  # only the default when nothing else is: the RBI Crate app (rbicrate.etworks.xyz) keeps double-clicks if it's installed
+  if command -v xdg-mime >/dev/null 2>&1 && [ -z "$(xdg-mime query default application/x-rbicrate 2>/dev/null)" ]; then
+    xdg-mime default rbi-crate.desktop application/x-rbicrate >/dev/null 2>&1 || true
+  fi
   command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t "$DATA/icons/hicolor" >/dev/null 2>&1 || true
   for k in kbuildsycoca6 kbuildsycoca5; do command -v $k >/dev/null 2>&1 && { $k >/dev/null 2>&1 || true; break; }; done
   say "Registered .rbicrate files: double-click one to look inside and unpack it."

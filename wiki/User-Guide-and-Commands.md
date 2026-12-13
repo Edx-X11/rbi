@@ -151,24 +151,29 @@ rbi crate unpack harborlight.rbicrate --to ../elsewhere
 | Command | What it does |
 |---|---|
 | `rbi crate pack [path or glob]` | Packs archived files into a crate. `--out` defaults to the archive folder's name, and `.rbicrate` is added when you leave it off. |
-| `rbi crate open NAME.rbicrate` | Shows the label, date, size and files, then asks *Unpack it?* Unpacks beside the crate into a new folder (`name`, or `name (2)` if that exists). `--to DIR` picks the folder, `--yes` skips the question, `--pause` waits for Enter before closing. |
-| `rbi crate peek NAME.rbicrate` | Lists what's inside without asking anything. |
-| `rbi crate unpack NAME.rbicrate --to DIR` | Unpacks straight away; `--overwrite` replaces existing files. |
+| `rbi crate open NAME.rbicrate` | Checks every file, shows the label, date, size and files with a mark for each, then asks *Unpack it?* Unpacks beside the crate into a new folder (`name`, or `name (2)` if that exists). `--to DIR` picks the folder, `--yes` skips the question, `--pause` waits for Enter before closing. A crate that fails its checks is left sealed unless you add `--force`. |
+| `rbi crate peek NAME.rbicrate` | Lists what's inside and whether it checks out, without asking anything. Exit code 1 if it doesn't. |
+| `rbi crate unpack NAME.rbicrate --to DIR` | Unpacks straight away; `--overwrite` replaces existing files, `--force` unpacks only the files that check out from a crate that fails. |
 
 ### Double-clicking a crate
 
 The installers register `.rbicrate` for your account (no admin needed):
 
 - **Windows:** crates get the crate icon. Double-click runs `rbi crate open "<file>" --pause` in a console window; right-click → **Unpack here** skips the question.
-- **Linux (KDE, GNOME and others):** the installer adds the `application/vnd.rbi.crate` MIME type, the icon and a hidden `RBI Crate` app, then makes it the default. Desktops recognise a crate by its signature, so it works even if the file is renamed. Set `RBI_NO_FILE_TYPE=1` to skip this.
+- **Linux (KDE, GNOME and others):** the installer adds the `application/x-rbicrate` MIME type, the icon and a hidden `rbi crate open` app. Desktops recognise a crate by its signature, so it works even if the file is renamed.
+
+On both, rbi only becomes what double-click runs when nothing else is set up for crates: if the [RBI Crate app](https://rbicrate.etworks.xyz/) is installed, it keeps double-clicks and rbi is offered under **Open with**. Set `RBI_NO_FILE_TYPE=1` to skip all of this.
 
 Re-running the installer is safe, and it is how machines that already have rbi pick up the file type.
 
 > Why `.rbicrate` and not `.crate`? Rust's `cargo` already uses `.crate` for its packages, so RBI keeps its own name and never takes over those files.
 
-A crate is a zip plus `rbi-crate.json`: each file's path, size, SHA-256 and filing. Unpacking refuses
-files that don't match the manifest ("counterfeit"), files that aren't listed, and paths that try to leave the
-target folder. Limits: 2 GB per file, 100,000 files.
+A crate is a zip plus `rbi-crate.json`: each file's path, size and SHA-256, in the shared
+[.rbicrate v1.0 format](https://github.com/Edx-X11/rbicrate/blob/main/spec/SPEC.md); rbi keeps each file's filing
+(world, owner, department, tags, notes) in the manifest's `meta.rbi`. A crate whose files don't match the manifest
+("counterfeit"), lists files that aren't there, holds files that aren't listed, or has paths that try to leave the
+target folder fails its checks, and nothing is unpacked unless you add `--force` (then only what checks out is).
+Limits: 16 GB unpacked, 200,000 files.
 
 ## `rbi weather`: the weather desk
 
