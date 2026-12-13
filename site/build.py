@@ -86,15 +86,19 @@ def esc(s: str) -> str:
 def jsonld(rel: dict | None) -> str:
     """What search engines read as "this is a free app, by this person" (schema.org)."""
     data = {
-        "@context": "https://schema.org", "@type": "SoftwareApplication",
+        "@context": "https://schema.org", "@type": "SoftwareApplication", "@id": SITE_URL + "#app",
         "name": "RBI Archive", "alternateName": ["rbi", "rbi.jar", "RBIndustries Archive"],
         "description": "A free, single-file command-line tool: archive and snapshot project folders, search Minecraft seeds "
                        "and map structures, check Unity and VRChat world projects, pack verified .rbicrate bundles, and show live weather.",
         "url": SITE_URL, "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux (Java 21)",
         "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
         "license": "https://opensource.org/licenses/MIT", "downloadUrl": RELEASES, "image": SITE_URL + "rbi-banner.png",
-        "author": {"@type": "Person", "name": "Maddie/Matta", "alternateName": "E_DX", "url": "https://maddie.etworks.xyz/",
-                   "sameAs": ["https://github.com/Edx-X11", "https://orcid.org/0009-0005-7074-9329"]},
+        "author": {"@type": "Person", "@id": "https://maddie.etworks.xyz/#me", "name": "Maddie/Matta",
+                   "alternateName": ["E_DX", "Edx-X11", "Maddie", "Matta"], "url": "https://maddie.etworks.xyz/",
+                   "sameAs": ["https://github.com/Edx-X11", "https://etworks.xyz/"]},
+        "creator": {"@id": "https://maddie.etworks.xyz/#me"}, "publisher": {"@id": "https://maddie.etworks.xyz/#me"},
+        "disambiguatingDescription": "RBI Archive (rbi) is a command-line tool for archiving project folders, searching Minecraft "
+                                     "seeds and checking VRChat world projects, made by Maddie/Matta (E_DX).",
         "sameAs": [f"https://github.com/{REPO}"],
     }
     if rel and rel.get("tag_name"):
