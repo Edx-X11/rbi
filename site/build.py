@@ -136,8 +136,11 @@ def page(title: str, body: str, current: str, description: str, path: str = "", 
 <link rel="preload" href="fonts/Gelasio.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="rbi.css">
 <script src="rbi.js" defer></script>
+<link rel="stylesheet" href="edx-load.css">
+<script src="edx-load.js"></script>
 </head>
 <body>
+<div class="edx-load follow-scheme" aria-hidden="true"><img src="edx-logo.png" width="112" height="112" alt=""><p>RBI Archive<span>rbi.etworks.xyz</span></p><b><i></i></b></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
   <a class="brand" href="index.html"><img src="rbi-seal.png" alt="" width="40" height="40"><span><span class="r">R</span><span class="b">B</span>INDUSTRIES</span></a>
