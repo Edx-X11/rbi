@@ -175,6 +175,26 @@ A crate is a zip plus `rbi-crate.json`: each file's path, size and SHA-256, in t
 target folder fails its checks, and nothing is unpacked unless you add `--force` (then only what checks out is).
 Limits: 16 GB unpacked, 200,000 files.
 
+## `rbi script`: RBIScript
+
+```bash
+rbi script setup.rbis one two   # run a script; "one" and "two" are its sys.args
+rbi script                      # the RBIScript prompt
+rbi script check setup.rbis     # find mistakes without running anything
+rbi script test                 # run the tests in this folder
+rbi script --where              # which rbis.jar is used
+rbi script --install            # download RBIScript for rbi to use
+```
+
+Runs [RBIScript](https://script.etworks.xyz/) (`.rbis`), the RBIndustries scripting language for installers,
+system tools and automation. Everything after `script` goes to `rbis`, so anything `rbis` takes works here.
+
+**Which RBIScript:** the first of `RBIS_JAR`, `~/.rbis/bin/rbis.jar` (the Linux and macOS installer),
+`%LOCALAPPDATA%\RBIScript\bin\rbis.jar` (the Windows installer), `/usr/share/java/rbiscript/rbis.jar` (the Arch
+package) and `~/.rbi/rbiscript/rbis.jar` (rbi's own copy). With none of them, rbi asks before downloading `rbis.jar`
+from GitHub (`--yes` skips the question), checks it against the release's `SHA256SUMS` and that it really is
+RBIScript, and only then saves it. It runs inside rbi's own Java, so there's no second start-up wait.
+
 ## `rbi weather`: the weather desk
 
 ```bash

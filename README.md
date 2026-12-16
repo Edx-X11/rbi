@@ -79,6 +79,7 @@ rbi archive scan        # index this folder
 rbi status              # the quarterly status report
 rbi baafetch            # this machine's details, beside a Baa
 rbi weather Glasgow     # live weather, from the EDX Live Weather board
+rbi script setup.rbis   # run an RBIScript file
 rbi update              # install a newer release when there is one
 ```
 
@@ -235,6 +236,15 @@ terminal: the same 48 places, data and colours. `rbi weather` shows the place in
 `rbi weather Tokyo` (or a place's number) shows that place, `rbi weather here` asks the board's location server
 for your area, and `--list` shows every place at once. Add `--fahrenheit` for °F and mph, or `--json` for scripts.
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+### 📜 Scripts (`rbi script`)
+
+`rbi script setup.rbis` runs [RBIScript](https://script.etworks.xyz/), the RBIndustries scripting language for
+installers, system tools and automation. Everything after `script` goes to `rbis`, so `rbi script` opens its
+prompt, `rbi script check x.rbis` finds mistakes and `rbi script test` runs tests. rbi uses the RBIScript you've
+installed; if there isn't one, it offers to download `rbis.jar` from GitHub (checked against the release's SHA-256
+sums) into `~/.rbi/rbiscript`. It runs inside rbi's own Java, so it starts straight away. `rbi script --where` shows
+which one it uses.
 
 ### 💰 Finance: the status report (`rbi status`) and the dashboard (`rbi serve`)
 

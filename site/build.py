@@ -66,6 +66,8 @@ FEATURES = [  # (what it is, command, what it does)
     ("Weather", "rbi weather", "Live weather for 48 places, or where you are: the board from E_DX's VRChat worlds, with a "
      "3-day forecast, in your terminal."),
     ("System info", "rbi baafetch", "Your OS, CPU, memory and every GPU at a glance, on Linux, Windows and macOS."),
+    ("Scripts", "rbi script", "Run RBIScript files: installers, system tools and automation in the RBIndustries "
+     "scripting language."),
     ("Minecraft data pack", "datapacks/", "Marshintine Seasons for Minecraft 26.3: seasonal forests, rainforests and meadows."),
 ]
 
