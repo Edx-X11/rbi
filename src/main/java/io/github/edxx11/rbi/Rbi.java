@@ -5,6 +5,7 @@ import io.github.edxx11.rbi.cli.BaafetchCommand;
 import io.github.edxx11.rbi.cli.Command;
 import io.github.edxx11.rbi.cli.Console;
 import io.github.edxx11.rbi.cli.CrateCommand;
+import io.github.edxx11.rbi.cli.ScriptCommand;
 import io.github.edxx11.rbi.cli.SeedCommand;
 import io.github.edxx11.rbi.cli.ServeCommand;
 import io.github.edxx11.rbi.cli.StatusCommand;
@@ -36,7 +37,7 @@ public final class Rbi {
     public static final String VERSION = Optional.ofNullable(Rbi.class.getPackage().getImplementationVersion()).orElse("dev");
 
     private static final List<Command> COMMANDS = List.of(new StatusCommand(), new ArchiveCommand(), new CrateCommand(),
-            new SeedCommand(), new VaultCommand(), new ServeCommand(), new BaafetchCommand(), new WeatherCommand(), new UpdateCommand());
+            new SeedCommand(), new VaultCommand(), new ServeCommand(), new BaafetchCommand(), new WeatherCommand(), new ScriptCommand(), new UpdateCommand());
 
     private Rbi() {
     }
